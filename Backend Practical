@@ -1,0 +1,122 @@
+const express = require("express");
+
+const app = express();
+const PORT = 3000;
+
+// Middleware
+app.use(express.json());
+
+// Temporary database
+let users = [
+    { id: 1, name: "Tanishk", course: "BCA" },
+    { id: 2, name: "Rahul", course: "BCA" }
+];
+
+
+// ==========================
+// GET - Get all users
+// ==========================
+
+app.get("/api/users", (req, res) => {
+    res.json(users);
+});
+
+
+// ==========================
+// GET - Get one user
+// ==========================
+
+app.get("/api/users/:id", (req, res) => {
+
+    const id = Number(req.params.id);
+
+    const user = users.find(user => user.id === id);
+
+    if (!user) {
+        return res.status(404).json({
+            message: "User not found"
+        });
+    }
+
+    res.json(user);
+});
+
+
+// ==========================
+// POST - Create user
+// ==========================
+
+app.post("/api/users", (req, res) => {
+
+    const newUser = {
+        id: users.length + 1,
+        name: req.body.name,
+        course: req.body.course
+    };
+
+    users.push(newUser);
+
+    res.status(201).json({
+        message: "User created successfully",
+        user: newUser
+    });
+});
+
+
+// ==========================
+// PUT - Update user
+// ==========================
+
+app.put("/api/users/:id", (req, res) => {
+
+    const id = Number(req.params.id);
+
+    const user = users.find(user => user.id === id);
+
+    if (!user) {
+        return res.status(404).json({
+            message: "User not found"
+        });
+    }
+
+    user.name = req.body.name;
+    user.course = req.body.course;
+
+    res.json({
+        message: "User updated successfully",
+        user: user
+    });
+});
+
+
+// ==========================
+// DELETE - Delete user
+// ==========================
+
+app.delete("/api/users/:id", (req, res) => {
+
+    const id = Number(req.params.id);
+
+    const userExists = users.some(user => user.id === id);
+
+    if (!userExists) {
+        return res.status(404).json({
+            message: "User not found"
+        });
+    }
+
+    users = users.filter(user => user.id !== id);
+
+    res.json({
+        message: "User deleted successfully"
+    });
+});
+
+
+// ==========================
+// Start Server
+// ==========================
+
+app.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
+});
